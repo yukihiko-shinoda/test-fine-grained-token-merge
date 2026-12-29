@@ -1,0 +1,28 @@
+name: Auto-merge test
+on:
+  pull_request:
+    types: [opened, reopened]
+    branches:
+      - main
+permissions: {}
+jobs:
+  auto-merge:
+    # Only the owner's test pull requests, so that pull requests of the Agent App are not merged.
+    if: >-
+      github.event.pull_request.user.login == 'yukihiko-shinoda' &&
+      startsWith(github.head_ref, 'auto-merge-test/')
+    runs-on: ubuntu-latest
+    steps:
+      # The same action and command as reusable-workflow-dependabot-auto-merge.
+      - id: app-token
+        uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510  # v3.3.0
+        with:
+          client-id: ${{ secrets.AUTO_MERGE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.AUTO_MERGE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-workflows: write
+      - run: gh pr merge --auto --merge "$PR_URL"
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}

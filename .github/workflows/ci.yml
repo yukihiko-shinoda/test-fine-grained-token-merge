@@ -1,0 +1,12 @@
+name: CI
+on:
+  pull_request:
+    branches:
+      - main
+permissions: {}
+jobs:
+  all-green:
+    runs-on: ubuntu-latest
+    steps:
+      # Keeps the check pending long enough for auto-merge to be enabled before it passes.
+      - run: sleep 90
